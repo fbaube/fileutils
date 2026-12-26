@@ -11,7 +11,6 @@ require (
 	github.com/fbaube/mlog v0.0.0-20260906153105-a92fb895decf
 	github.com/fbaube/parseutils v0.0.0-20260519121606-fe9b77608d6f
 	github.com/fbaube/stringutils v0.0.0-20261122143006-48df54fb07e4
-	github.com/fbaube/treelinks v0.0.0-20261113115506-670fe923acee
 	github.com/fbaube/wasmutils v0.0.0-20251129222829-80044fd986ff
 	github.com/fbaube/xmlutils v0.0.0-20251106122139-7e9277a71ff9
 	github.com/mgutz/str v1.2.0
@@ -28,7 +27,7 @@ require (
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/yuin/goldmark v1.8.2 // indirect
 	golang.org/x/net v0.54.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/tools/godoc v0.1.0-deprecated // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 )

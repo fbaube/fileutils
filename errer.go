@@ -5,11 +5,10 @@ import(
 //	"errors"
 )
 
-// Errer is a struct that can be used to embed 
-// an error in another struct, when we want to 
-// execute a chain of (pointer) methods on a 
-// struct in the style of a data pipeline:
-// chainable, and executed left-to-right.
+// Errer is a struct that can be used to embed an error 
+// in another struct, when we want to execute a chain of
+// (pointer) methods on a struct in the style of a data 
+// pipeline: chainable, and executed left-to-right.
 //
 // We make the error public so that it is easily
 // set, and so that we can wrap errors easily
@@ -66,11 +65,12 @@ func (p *Errer) Error() string {
 }
 
 // SetError is a convenience func because setting
-// Error.Err is ugly.
+// Error.Err is ugly. It is chainable. 
 // .
-func (p *Errer) SetError(e error) {
+func (p *Errer) SetError(e error) *Errer {
 	p.Err = e
 	_, p.isPE = e.(*fs.PathError)
+    return p 
 }
 
 /*
