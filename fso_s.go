@@ -12,7 +12,7 @@ func (p *FSObject) String() (s string) {
 }
 
 func (p *FSObject) StringWithPermissions() (s string) {
-     return p.Infos() + " " + p.Perms
+     return p.Infos() + " " + p.perms
 }
 
 // ListingString prints:
@@ -30,7 +30,7 @@ func (p *FSObject) ListingString() string {
         }
      
      var fstp, size, err string
-     fstp = S.ToUpper(string(p.FSO_type)) 
+     fstp = S.ToUpper(string(p.fsoType)) 
      // if p.IsFile() { size = fmt.Sprintf("%4d", p.FI.Size()) }
      if p.IsFile() { size = fmt.Sprintf("%6s", HB.SizeSI(int(p.Size()))) }
      err = p.Error()

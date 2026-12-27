@@ -168,28 +168,28 @@ type FSObject struct { // this has (Typed) Raw
 // .
 func (p *FSObject) Contents() (string, error) {
 	// Exists ?
-	if p.FPs.DoesNotExist {
+	if !p.isExist {
 	   return "", fmt.Errorf("fso.contents(%s): %w", os.ErrNotExist) 
 	}
 	// Not a file ? 
-	if !p.IsFile() {
+	if !p.isFile {
 	   	// p.TypedRaw.Raw_type =  SU.Raw_type_DIRLIKE
 		// if p.IsDir() { p.TypedRaw.Raw_type = SU.Raw_type_DIR }
 		return "", nil
 	}
-     	var e error
+  	var e error
 	var hasChanged bool 
 	var newFI os.FileInfo
-	var shortFP = p.FPs.ShortFP
+	var shortFP = p.fps.dispRelToHome
 
 	// Get a fresh FileInfo
-	newFI, e = os.Lstat(p.FPs.AbsFP)
+	newFI, e = os.Lstat(p.fps.AbsFP)
 	if e != nil {
-	   return "", fmt.Errorf("fso.contents(%s): %w", p.FPs.AbsFP, e)
+	   return "", fmt.Errorf("fso.contents(%s): %w", p.fps.AbsFP, e)
 	}
 	// The content has previously been fetched
 	// but the object has changed somehow ? 
-	if p.FPs.ContentInMemoryIsDirty ||
+	if p.fps.ContentInMemoryIsDirty ||
 	  (p.FileInfo.ModTime() != newFI.ModTime() &&
 	  !p.FileInfo.ModTime().IsZero()) {
 	   p.FileInfo = newFI
