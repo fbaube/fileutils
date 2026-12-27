@@ -39,17 +39,32 @@ func init() {
 // func (p *FSObject) Debug() string { return "DEBUG" }
 
 // FSObject is an item identified by a filepath (plus its contents) 
-// that we have tried to or will try to read, write, or create. It 
+// that we have tried to (or will try to) read, write, or create. It 
 // might be a directory or symlink, either of which requires further
 // processing elsewhere. In the most common usage, it is a file.
 //
 // CONTAINS RAW, in *CT.TypedRaw 
 //
-// It implements four interfaces:
+// It implements five interfaces:
 //  - [fs.FileInfo]
 //  - [fs.DirEntry]
 //  - [Errer] (actually, via an embed) 
 //  - [stringutils.Stringser] (Echo, Infos, Debug)
+//  - TBD
+//
+// Those first two interfaces are very much alike:
+//  - Name() string       // base name of the file
+//  - Size() int64        // nr.bytes for regular files; else system-dep.
+//  - Mode() FileMode     // file mode bits
+//  - ModTime() time.Time // modification time
+//  - IsDir() bool        // i.e. Mode().IsDir()
+//  - Sys() any           // underlying data source (can be nil)
+//  - Type() FileMode
+//  - Info() (FileInfo, error)
+//
+// The fifth interface is where we provide more helpful func's that
+// are based on the other func's and do not bring in more dependencies
+// than we already use (stdlib dir entry stuff, and path or path/filepath).
 //
 // It might be just a path where nothing exists but we intend to do
 // something. Its filepath(s) can be empty ("") if (for example) its
@@ -94,25 +109,22 @@ type FSObject struct { // this has (Typed) Raw
     // LastCheckTime is TBS. Recursion happened. 
 	// LastCheckTime time.Time
 
+    Flags
     // UUID is version 7, and does not yet have the TableName set here. 
-    uuid.UUID 
-
+    u uuid.UUID 
 	// TypedRaw is an outlier, because it is the only 
 	// field in this struct that cannot be deduced from 
-	// the FileInfo. Therefore it is a candidate to be
-	// removed. It is a ptr, to allow for lazy loading.
-	*CT.TypedRaw
-	
+	// the FileInfo. Therefore:
+    //  - it is a ptr, to allow for lazy loading
+    //  - it is a candidate to be removed
+	typedRaw *CT.TypedRaw
     // FileInfo implements interfaces [os.FileInfo] and [fs.DirEntry].
 	// It should probably be an unexported, lower case "fi", because
 	// its integrity is relied on heavily. We use it as a struct and 
 	// not as a ptr-to-struct, so that (a) it is not shared-writable,
 	// and (b) there is no chance of a NPE. Each path includes the
 	// [FP.Base].
-	fs.FileInfo
-	// FSO_type is closely linked to FileInfo and 
-	// they should always be updated in lockstep.
-	FSO_type
+	finfo fs.FileInfo
 	// FPs has abs & rel paths, and an indicator of which was used to
 	// instantiate it. We use it as a struct and not as a ptr-to-struct,
 	// so that it is not shared-writable, and so that there is no chance
@@ -124,12 +136,12 @@ type FSObject struct { // this has (Typed) Raw
 	// 
 	// Note that an [fs.FileInfo] does not preserve or provide path 
 	// info, which is part of the motivstion for this too-large struct. 
-	FPs Filepaths
+	fps Filepaths
 
 	// Perms is UNIX-style "rwx" user/group/world
-	Perms string	
+	perms string	
 	// Inode and NLinks are for hard link detection. 
-	Inode, NLinks int // uint64
+	inode, nrLinks int // uint64
 	// Errer provides an NPE-proof error field
 	Errer
 }

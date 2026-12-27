@@ -16,27 +16,36 @@ import (
 	L "github.com/fbaube/mlog"
 )
 
+/*
+func (p *Filepaths) Exists()  bool { return p.exists  }
+func (p *Filepaths) IsDir ()  bool { return p.isDir   }
+func (p *Filepaths) IsFile () bool { return p.isFile  }
+func (p *Filepaths) IsSymlink() bool { return p.isSymLink }
+func (p *Filepaths) IsDirlike() bool { return p.isDirlike } // dir or symlink
+'/
 
 // ===========
 //  TYPE INFO 
 // ===========
 
+/*
 // IsFile is a convenience function.
 func (p *FSObject) IsFile() bool {
-     	return p.FileInfo.Mode().IsRegular()
+     	return p./*finfo.* /Mode().IsRegular()
 }
 
 // IsDirlike is, well, documented elsewhere.
 func (p *FSObject) IsDirlike() bool {
-	return p.IsDir() || (p.FSO_type == FSO_type_SYML) //p.IsSymlink
+	return p.isDir || (p.fsoType == FSO_type_SYML) //p.IsSymlink
 }
 
 func (p *FSObject) IsSymlink() bool {
-     	return (0 != (p.FileInfo.Mode() & os.ModeSymlink))
+     	return (0 != (p.finfo.Mode() & os.ModeSymlink))
 }
+*/
 
 func (p *FSObject) HasMultiHardlinks() bool {
-	return (p.NLinks > 1)
+	return (p.nrLinks > 1)
 }
 
 // =====================
@@ -45,7 +54,7 @@ func (p *FSObject) HasMultiHardlinks() bool {
 
 // Type implements [fs.DirEntry] by returning the [fs.FileMode].
 func (p *FSObject) Type() fs.FileMode {
-     return p.Mode()
+     return p.finfo.Mode()
 }
 
 /*
@@ -56,8 +65,8 @@ func (p *FSObject) DirEntryInfo() fs.FileInfo {
 }
 */
 
-func (p *FSObject) IsEmpty() bool {
-	return p.IsFile() && p.Size() == 0 && !p.FPs.DoesNotExist
+func (p *FSObject) IsEmptyFile() bool {
+	return p.isFile && p.finfo.Size() == 0 && p.isExist 
 }
 
 func (p *FSObject) ModTime() time.Time {
@@ -79,16 +88,16 @@ func (p *FSObject) ResolveSymlinks() *FSObject {
 	for p.IsSymlink() {
 		// func os.Readlink(pathname string) (string, error)
 		// func FP.EvalSymlinks(path string) (string, error)
-		newPath, e = FP.EvalSymlinks(p.FPs.AbsFP)
+		newPath, e = FP.EvalSymlinks(p.fps.absFP)
 		if e != nil {
-			L.L.Error("fu.RslvSymLx <%s>: %s", p.FPs.AbsFP, e.Error())
-			// p.SetError(fmt.Errorf("fu.RslvSymLx <%s>: %w", p.FPs.AbsFP, e))
+			L.L.Error("fu.RslvSymLx <%s>: %s", p.fps.absFP, e.Error())
+			// p.SetError(fmt.Errorf("fu.RslvSymLx <%s>: %w", p.fps.absFP, e))
 			return nil
 		}
-		println("--> Symlink from:", p.FPs.AbsFP)
+		println("--> Symlink from:", p.fps.absFP)
 		println("     resolved to:", newPath)
-		p.FPs.AbsFP = newPath
-		p = NewFSObject(newPath, nil)
+		p.fps.absFP = newPath
+		p = NewFSObject(newPath) 
 		if p.HasError() {
 			panic(p.GetError())
 			return nil
@@ -103,11 +112,11 @@ func FileInfoString(p fs.FileInfo) string {
      if p == nil { return "<FI:NIL>" }
      return fmt.Sprintf("%s<%s>%d", p.Name(), p.FSObject_type, p.Size())
 }
-*/
 
 func (p *FSObject) IsDir() bool {
      if p == nil { return false } // "should not happen", but does 
-     if p.FileInfo == nil { println("IsDir got a nil ptr") ; return false } 
+     if p.finfo == nil { println("IsDir got a nil ptr") ; return false } 
      return p.FileInfo.IsDir()
 }
+*/
 

@@ -10,56 +10,78 @@ import (
     FP "path/filepath"
 )
 
-// NewFSObject takes a filepath (absolute or relative) and an
-// optional [os.Root], and analyzes the object at the path (if 
-// it exists). It does not load and analyse the content.
+// NewFSObject takes an absolute filepath; if the
+// argument is relative, the CWD will be used. 
+func NewFSObject(anAbsFP string) *FSObject {
+     if anAbsFP == "" { return nil } 
+     if FP.IsAbs(anAbsFP) {
+        return newFSObject(anAbsFP, "", "", nil)
+      } else {
+        cwd, _ := os.Getwd()
+        return newFSObject("", anAbsFP, cwd, nil) } 
+     }
+
+// NewFSObjectRelative takes a relative path plus
+// what it's relative to (which defaults to the CWD).
+func NewFSObjectRelative(aRelFP, aRelTo string) *FSObject {
+     if aRelFP == "" { return nil }
+     if aRelTo == "" { cwd, _ := os.Getwd(); aRelTo = cwd }
+     var pFSO = new(FSObject) 
+     if FP.IsAbs(aRelFP) || !FP.IsAbs(aRelTo) {
+        pFSO.SetError(fmt.Errorf(
+            "newfso: bad path in rel<%s> or aRelTo<%s>", aRelFP, aRelTo))
+        return pFSO 
+     }
+     return newFSObject("", aRelFP, aRelTo, nil) 
+     }
+
+// NewFSObjectRooted takes a relative path 
+// and a sandboxed local filesystem Root.
+func NewFSObjectRooted(aRelFP string, pR *os.Root) *FSObject {
+     if aRelFP == "" { return nil }
+     if pR == nil { panic("fsonew: nil Root") }
+     var pFSO = new(FSObject) 
+     var nm = pR.Name()
+     if FP.IsAbs(aRelFP) {
+        pFSO.SetError(fmt.Errorf(
+            "newfso: bad relpath<%s> for root<%s>", aRelFP, nm))
+        return pFSO
+        }
+     return newFSObject("", aRelFP, "", pR) 
+     }
+
+// NewFSObject (taking a simple filepath) and its two variations
+// (taking a filepath relative to a directory or an [os.Root])
+// take some combination of absolute filepath, relative filepath,
+// and Root, and analyze the object at the path (if it exists).
+// They do not load and analyse content. If the item at the path
+// is a symlink, they analyze the link itself (using Lstat) and
+// not its terget (using Stat).
 //
-// Argument handling
-//
-// This takes only one path argument, rather than separate
-// abs & rel components, so it necessarily creates the FSO
-// using an abs path. An alternate version might keep them
-// separate. So when a FilePaths is created, it will be up
-// to NewFP to try to extract a rel from the abs. Except
-// that this might not make a whole lot of sense. 
-// 
-// A relative path is either appended to the CWD or resolved
-// by a non-nil Root. Using the CWD may not be the desired
-// behavior, in which case, use NewFSObjectRelativeTo. 
+// If a relative path is provided without a corresponding 
+// Root or directory, it is appended to the CWD. Using the 
+// CWD may not be the desired behavior, in which case, use 
+// [NewFSObjectRelativeTo]. 
 //
 // # Return value
 // 
-// There is only one return value, a pointer, always non-nil. 
-// If there is an error to be returned, it is in the embedded 
-// struct [Errer], and the rest of the returned struct may be
-// empty and invalid, except (maybe!) embedded struct [FPs]
-// (a [Filepaths]). 
+// There is only one return value, a pointer, always non-nil
+// (unless calling arguments are groosly incorrect). If there
+// is an error to be returned, it is in the embedded struct
+// [Errer], and the rest of the returned struct is empty and
+// invalid, except (maybe!) the embedded struct [Filepaths]. 
 //
-// Note that passing in an empty path is not OK; instead
-// create ("by hand") a new pathless FSObject from the content.
+// To create a memmory-only FSObject (with content not drawn
+// from disk), create ("by hand") a new pathless FSObject from 
+// the content. Another way would be to create a temp file.
+// But do not pass in a zero-length file path. 
 //
-// If you wish to create a blank FSObject that has no path,
-// simply use a nil ptr instead of calling this func. 
-// Passing an empty path to this func is not OK.
-//
-// " Root is nil => CWD is Used ; also Lstat ???
-// 
 // When Root is nil, the security of this func is not known.
-// However this func does not follow symlinks: it returns
-// information about the symbolic link itself. 
+// However, as stated above, this func does not automatically
+// follow a symlink: it analyzes the symbolic link itself. 
 //
-// # Root is not nil
+// # When a Root is provided (i.e. not nil) 
 // 
-// When Root is not nil, a relative path is used w.r.t. the
-// input [os.Root]. If the path fails to be Valid or Local,
-// a loud warning ss issued.
-//
-// [os.Root] is relied upon, so symlinks are followed:
-// [os.Root.Stat] is called rather than [os.Root.LStat].
-// Thus it returns information about the symlink's target,
-// not the symlink itself. If the symlink points to a non-
-// existent item, the result should be [fs.ErrNotExist].
-//
 // Methods on os.Root will follow symlinks, but a symlink
 // may not reference a location outside the root, and a
 // symlink must be a relative path, not ever an absolute.
@@ -86,108 +108,104 @@ import (
 // links in the directory name. If there is an error, it
 // will be of type *PathError.
 // .
-func NewFSObject(anFP string, aRoot *os.Root) *FSObject {
-    var e error
-	var pEmpty = new(FSObject)
-    // Check the path
-    if anFP == "" {
-	   pEmpty.SetError(errors.New("newfso: empty path"))
-	   return pEmpty
-	}
-    checkFP(anFP)
-    
-	var pFPs *Filepaths
-    // We need a filepath based on anFP: 
-    //  - If it's abs, that's great
-    //  - If it's rel & no Root, use CWD
-    //  - If it's rel & Root, use the Root's "CWD"
-    if aRoot != nil && !FP.IsAbs(anFP) {
-       anFP = FP.Join(aRoot.Name(), anFP)
-       }
-    // This will be an abs FP 
-    pFPs = NewFilepaths(anFP)
-	var pPE  = new(os.PathError { Path: anFP })
-	pEmpty.FPs = *pFPs
-	
+func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
+     var pFPs *Filepaths 
+     var pFSO *FSObject
+
+     var analyzee string
+     pFSO = new(FSObject) 
+     
+     // Root has its own API, with special handling,
+     // and it should be the default because it is
+     // more secure, so let's handle it first. Only
+     // the relative filepath argument should be set. 
+     if pR != nil {
+        if absFP != "" || relFP == "" || relTo != "" {
+           pFSO.SetError(errors.New("fsonew: bad argument with os.Root"))
+           return pFSO
+           }
+        analyzee = FP.Join(R.Name(), relFP)
+        pFPs = NewFilepathsFromRel(relFP, relTo) 
+      } else if absFP != "" { 
+        analyzee = absFP
+        pFPs = NewFilepathsFromAbs(absFP)
+      } else if relFP != "" {
+     // if relTo == "" { relTo, _ = os.Getwd() } // NewFilepaths can handle 
+        analyzee = FP.Join(relTo, relFP)
+        pFPs = NewFilepathsFromRel(relFP, relTo) 
+      } else { // Weird ERROR
+        fmt.Fprintf(os.Stderr, "newfsobject: failure on: " +
+             "abs<%s> rel<%s> relTo<%s> root <%p> \n",
+             absFP, relFP, relTo, pR)
+      }
+      var pPE = new(os.PathError)
+      pPE.Op = "newfsobject"
+      pPE.Path = analyzee 
+      if pFPs.HasError() {
+         pPE.Err = errors.New("bad path")
+         pFSO.SetError(pPE)
+         pFSO.fps = *pFPs 
+         return pFSO 
+         }
+         
+     // We do not want to accidentally follow symlinks.
+     // If the path is a directory and needs a trailing
+     // slash (or OS sep), it will be added later.
+     pFPs.TrimPathSepSuffixes()
+     // func PathInfo(path string) (os.FileInfo, Flags, error)
+     pFI, flags, e := PathInfo(analyzee) 
+     // FIRST check for error and existence
+     fmt.Fprintf(os.Stderr,
+        "anlz<%s> Exist?<%t> err<%s> Abs?<%t> Local?<%t> Valid?<%t> \n",
+         analyzee, flags.isExist, pFPs.Error(), pFPs.creIsAbs,
+         pFPs.isLocal, pFPs.isValid)
+	if e != nil {
+         pPE.Err = e 
+         pFSO.SetError(pPE)
+         pFSO.fps = *pFPs 
+         return pFSO 
+	     }
 	if pFPs.HasError() {
-	   pPE.Op = "newFPs"
-	   pPE.Err = e
-	   pEmpty.SetError(pPE)
-	   return pEmpty
-	}
+         pPE.Err = pFPs.GetError()
+         pFSO.SetError(pPE)
+         pFSO.fps = *pFPs 
+         return pFSO 
+	     }
 
-    // Stat/Lstat discussion: We use Lstat only: 
-    // func (r *Root) Lstat(name string) (FileInfo, error)
-    //      If the target is a symlink, the FileInfo des cribes
-    //      the symlink. See Lstat for more details.
-    // func Lstat(name string) (FileInfo, error)
-    //      If the file is a symlink, the FileInfo describes
-    //      the symlink; Lstat does not follow the link.
-    //      If error, it is a *PathError.
-    // func (r *Root) Stat(name string) (FileInfo, error)
-    //      See Stat for more details.
-    // func Stat(name string) (FileInfo, error)
-    //      If error, it is a *PathError.
-
-	// L.L.Dbg("NewFilepaths: %#v", *pFPs)
-	// To call [os.Lstat], we strip off any trailing slash
-    // (or OS sep), cos it might make Lstat follow a symlink
-    // (which kinda defeats the whole purpose of defining it
-    // in opposition to os.Stat)
-	pFPs.TrimPathSepSuffixes()
-
-	// --------------------
-	//  Now we can proceed
-	// --------------------	
-	var fi fs.FileInfo
-	fi, e = os.Lstat(pFPs.AbsFP)
-	// But maybe the path does not exist !
-	//  We mark this as an error. 
-	if fi == nil || e != nil {
-		pPE.Op = "os.lstat"
-		pPE.Err = e
-		pEmpty.SetError(pPE)
-                if e != nil && errors.Is(e, fs.ErrNotExist) {
- 		     pFPs.DoesNotExist = true 
-		} 
-		return pEmpty
-	}
-    // ==================================================
-	// Now we have a valid FileInfo. From here, on we
-    // can return  a valid FSObject rather than var Empty.
-    // This is also where we can assign a UUID.
-    // ==================================================
-	var pFSO  *FSObject
-	pFSO = new(FSObject)
-	pFSO.FPs = *pFPs
-	pFSO.FileInfo = fi
+    // =======================================================
+	//  Now we have a valid FileInfo and PathInfo. From here 
+    //  onward we can return a valid FSObject rather than var 
+    //  Empty. This is also where we can assign a UUID.
+    // =======================================================
+	pFSO.fps = *pFPs
+	pFSO.finfo = pFI
     // Do not set the TableName tho 
-    pFSO.UUID = uuid.NewV7()
+    pFSO.u = uuid.NewV7()
 	// pFSO.Exists = true
 	// Also set the time of access
 	// pFSO.LastCheckTime = time.Now()
 
 	// (Now we can) Check for a directory, and if
 	// it is, add the trailing slashes back in.
-	if fi.IsDir() {
-	   pFSO.FPs.EnsurePathSepSuffixes()
+	if pFI.IsDir() {
+	   pFSO.fps.EnsurePathSepSuffixes()
 	   }
     // ----------------------------------------------
     // If it's a symlink, (for now) issue a big note.
-    if pFSO.FSO_type == FSO_type_SYML {
+    if pFSO.fsoType == FSO_type_SYML {
     // func (r *Root) os.Readlink(name string) (string, error)
-       slS, slE := os.Readlink(pFSO.FPs.AbsFP)
+       slS, slE := os.Readlink(pFSO.fps.AbsFP())
        fmt.Fprintf(os.Stderr, "SYMLINK: src|%s| tgt|%s| err|%s| \n",
-        pFSO.FPs.AbsFP, slS, slE)
+        pFSO.fps.AbsFP, slS, slE)
     }
     // -----------------------------------------------
 	// Now we try to fetch the fields that might be OS-dependent
-	s, ok := fi.Sys().(*syscall.Stat_t)
+	s, ok := pFI.Sys().(*syscall.Stat_t)
         if !ok {
 	       // Non-fatal error
 	       // FIXME: This might be difficult to debug 
 	       pe := &fs.PathError{ Op:"fs.fileinfo.sys", 
-	       	      Path:pFSO.FPs.AbsFP, Err:errors.New(
+	       	      Path:pFSO.fps.AbsFP(), Err:errors.New(
 		     "cannot convert Stat.Sys() to syscall.Stat_t " +
 		     "(should NOT be fatal!)") }
 		pFSO.SetError(pe)
@@ -195,15 +213,15 @@ func NewFSObject(anFP string, aRoot *os.Root) *FSObject {
 	       }
         var nlinks int
         nlinks = int(s.Nlink)
-        if nlinks > 1 && (fi.Mode()&fs.ModeSymlink == 0) {
+        if nlinks > 1 && (pFI.Mode()&fs.ModeSymlink == 0) {
                 // The index number of this file's inode:
-                pFSO.Inode  = int(s.Ino)
-                pFSO.NLinks = int(s.Nlink)
+                pFSO.inode   = int(s.Ino)
+                pFSO.nrLinks = int(s.Nlink)
         }
         // TODO: FILE PERMS
         // inode, nlinks int64
 
-	pFSO.Perms = permString(fi)
+	    pFSO.perms = permString(pFI)
 	
         return pFSO 
 }
@@ -243,10 +261,9 @@ Delete the field from the struct
 // FSObjectType examines the embedded [os.FileInfo] 
 // to return a value in the set of FSO_type_* 
 func (p *FSObject) FSObjectType() FSO_type {
-     if p.Mode().IsRegular() { return FSO_type_FILE } 
-     if p.IsDir() { return FSO_type_DIRR } 
-     if 0 != (p.Mode() & fs.ModeSymlink) {
-     	      return FSO_type_SYML } 
+     if p.isFile    { return FSO_type_FILE } 
+     if p.isDir     { return FSO_type_DIRR } 
+     if p.isSymlink { return FSO_type_SYML } 
      return FSO_type_OTHR 
 }
 
