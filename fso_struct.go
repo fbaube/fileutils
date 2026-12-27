@@ -179,14 +179,14 @@ func (p *FSObject) Contents() (string, error) {
 	}
   	var e error
 	var hasChanged bool 
-	var newFI os.FileInfo
 	var shortFP = p.fps.dispRelToHome
 
 	// Get a fresh FileInfo
-	newFI, e = os.Lstat(p.fps.AbsFP)
+	newFI, e := os.Lstat(p.fps.AbsFP())
 	if e != nil {
 	   return "", fmt.Errorf("fso.contents(%s): %w", p.fps.AbsFP, e)
 	}
+/*
 	// The content has previously been fetched
 	// but the object has changed somehow ? 
 	if p.fps.ContentInMemoryIsDirty ||
@@ -195,37 +195,38 @@ func (p *FSObject) Contents() (string, error) {
 	   p.FileInfo = newFI
 	   hasChanged = true	   
 	}
+*/
 	// If the object hasn't changed and we
 	// already have the contents, return now
-	if p.TypedRaw != nil && !hasChanged {
-		return p.TypedRaw.S(), nil
+	if p.typedRaw != nil && !hasChanged {
+		return p.typedRaw.S(), nil
 	}
 	// Allocate this now to prevent NPEs
-	p.TypedRaw = new(CT.TypedRaw)
+	p.typedRaw = new(CT.TypedRaw)
 	
-	if p.Size() == 0 {
+	if p.finfo.Size() == 0 {
 	   // No-op
 	   // This might be repetitive
-	   p.TypedRaw.Raw_type = SU.Raw_type_NIL
+	   p.typedRaw.Raw_type = SU.Raw_type_NIL
 	   return "", nil
 	} else if // Suspiciously tiny ?
-	        p.Size() < MIN_FILE_SIZE { 
+	        p.finfo.Size() < MIN_FILE_SIZE { 
 		L.L.Warning("fso.contents: tiny "+
-			"file [%d]: %s", p.Size(), shortFP)
-		p.TypedRaw.Raw_type = SU.Raw_type_NIL
+			"file [%d]: %s", p.finfo.Size(), shortFP)
+		p.typedRaw.Raw_type = SU.Raw_type_NIL
 	}
 	// println("LoadContents: chkpt 2")
 	// If it's too big, BARF!
-	if p.Size() > MAX_FILE_SIZE {
+	if p.finfo.Size() > MAX_FILE_SIZE {
 		return "[TOO BIG]", &fs.PathError {
 		        Op:"fso.contents", Err:errors.New(fmt.Sprintf(
-		       "file too large: %d", p.Size())), Path:shortFP}
+		       "file too large: %d", p.finfo.Size())), Path:shortFP}
 	}
 	// println("LoadContents: chkpt 3")
 	// Open it, just to check (and then immediately close it)
 	var pF *os.File
 	// NOTE FIXME This might fail in a RootFS
-	pF, e = os.Open(p.FPs.AbsFP)
+	pF, e = os.Open(p.fps.AbsFP())
 	defer pF.Close()
 	if e != nil {
 		// We could check for file non-existence here.
@@ -256,7 +257,7 @@ func (p *FSObject) Contents() (string, error) {
 		panic("==> empty file?!: " + shortFP)
 	}
 	// println("LoadContents: Allocating!")
-	p.TypedRaw = new(CT.TypedRaw)
+	p.typedRaw = new(CT.TypedRaw)
 	p.Raw = CT.Raw(string(bb))
 	// Take the hash and set the field.
 	// p.Hash = *new([16]byte)
@@ -264,6 +265,6 @@ func (p *FSObject) Contents() (string, error) {
 
 	// TODO: Try to set CT.RawMT?
 	
-	return p.TypedRaw.S(), nil
+	return p.typedRaw.S(), nil
 }
 

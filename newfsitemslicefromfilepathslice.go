@@ -32,22 +32,22 @@ func NewFSObjectSliceFromFilepathSlice(FPs [] string) ([]*FSObject, *FSObjectSum
 	    // Categorise the FSObject (file, dir, wotev).
 	    // Note the hacks to TypedRaw.
 	    if pFSI.IsDir() {
-                if pFSI.TypedRaw == nil {
-                   pFSI.TypedRaw = new(CT.TypedRaw)
+                if pFSI.typedRaw == nil {
+                   pFSI.typedRaw = new(CT.TypedRaw)
                    } 
-                pFSI.TypedRaw.Raw_type = SU.Raw_type_DIRLIKE
+                pFSI.typedRaw.Raw_type = SU.Raw_type_DIRLIKE
                 pFSS.NrDirs++ 
             } else if pFSI.Type() == 0 { // regular file
                 pFSS.NrFiles++ 
             } else if (pFSI.Type() & fs.ModeSymlink) != 0 { // Symlink
-                if pFSI.TypedRaw == nil {
-                   pFSI.TypedRaw = new(CT.TypedRaw)
+                if pFSI.typedRaw == nil {
+                   pFSI.typedRaw = new(CT.TypedRaw)
                 }
-                pFSI.TypedRaw.Raw_type = SU.Raw_type_DIRLIKE 
+                pFSI.typedRaw.Raw_type = SU.Raw_type_DIRLIKE 
                 pFSS.NrSymLs++ 
                 // L.L.Okay("Item (SYML) OK: what to do ?!")
             } else { // Some weirdness in the Mode bits 
-                pFSI.TypedRaw.Raw_type = SU.Raw_type_DIRLIKE
+                pFSI.typedRaw.Raw_type = SU.Raw_type_DIRLIKE
                 pFSS.NrMiscs++ 
                 // pFSS.nErrors++
             }
