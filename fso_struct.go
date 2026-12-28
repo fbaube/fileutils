@@ -145,10 +145,12 @@ type FSObject struct { // this has (Typed) Raw
 	Errer
 }
 
+/*
 func (p *FSObject) AbsFP() string { return p.fps.AbsFP() }
 func (p *FSObject) RelFP() string { return p.fps.RelFP() }
-func (p *FSObject) CreFP() string { return p.fps.CreFP() }
 func (p *FSObject) TypedRaw() *CT.TypedRaw { return p.typedRaw }
+*/
+func (p *FSObject) CreFP() string { return p.fps.CreFP() }
 
 // Contents returns a file's contents. It first 
 // lazy-loads the file into field [TypedRaw] IFF
@@ -215,7 +217,7 @@ func (p *FSObject) Contents() (string, error) {
 	// Open it, just to check (and then immediately close it)
 	var pF *os.File
 	// NOTE FIXME This might fail in a RootFS
-	pF, e = os.Open(p.fps.AbsFP())
+	pF, e = os.Open(p.fps.AbsFP)
 	defer pF.Close()
 	if e != nil {
 		// We could check for file non-existence here.

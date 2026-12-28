@@ -41,7 +41,7 @@ func (p *FSObject) ListingString() string {
 
 // Echo implements [Stringser].
 func (p *FSObject) Echo() string {
-	return p.fps.AbsFP()
+	return p.fps.AbsFP
 }
 
 // Infos implements [Stringser].

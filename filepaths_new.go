@@ -56,7 +56,7 @@ func NewFilepathsFromAbs(anAbsFP string) *Filepaths {
 // and optional relative-to absolute filepath ("relTo"). If relTo
 // is empty (i.e. "") then CWD is assumed. "." is valid for the 
 // second argument but not the first. In any case, an absolute 
-// FP is calculated and recorded in absFP (altho not until the
+// FP is calculated and recorded in AbsFP (altho not until the
 // call to newFilepaths).
 //
 // Ref: type PathError struct {	Op string; Path string; Err error }
@@ -133,16 +133,16 @@ func newFilepaths(anAbs, aRel, aRelTo string) *Filepaths {
      // by the OS. For example, the path a\b is rejected on Windows,
      // cos \ is a separator character and cannot be part of a filename.
 
-     	pFPs.absFP = absToCheck
+     	pFPs.AbsFP = absToCheck
      // If got an abs.FP 
      if pFPs.creIsAbs {
-	    pFPs.relTo, _ = os.Getwd()
+	    pFPs.RelTo, _ = os.Getwd()
         pFPs.dispRelToHome = Enhomed(absToCheck) 
       } else {
         if aRelTo == "" {
-           pFPs.absFP, _ = FP.Abs(aRel) // need not be PathError
+           pFPs.AbsFP, _ = FP.Abs(aRel) // need not be PathError
          } else {
-           pFPs.absFP = FP.Join(aRelTo, aRel)
+           pFPs.AbsFP = FP.Join(aRelTo, aRel)
          }
       }
       pFPs.dispRelToHome = Enhomed(absToCheck)

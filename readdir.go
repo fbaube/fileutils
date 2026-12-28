@@ -64,9 +64,9 @@ func ReadDir(inpath string) ([]FSObject, error) {
      fmt.Printf("Readdir: %s: %sPath Local:%t \n",
      		inpath, sAbsRel, FPs.IsLocal)
      var theDir *os.File
-     theDir, e = os.Open(theAbsPath())
+     theDir, e = os.Open(theAbsPath)
      if e != nil {
-     	  return nil, &fs.PathError{ Op:"Open", Path:theAbsPath(), Err:e }
+     	  return nil, &fs.PathError{ Op:"Open", Path:theAbsPath, Err:e }
 	  }
      // [fs.FileInfo] and [fs.DirEntry] are useless as arguments 
      // to [NewFSObject], because they do not have path information.
@@ -86,13 +86,13 @@ func ReadDir(inpath string) ([]FSObject, error) {
      var pFSI  *FSObject
      entries, e = theDir.Readdirnames(-1)
      if e != nil {
-     	return nil, &fs.PathError{ Op: "Readdirnames", Path:theAbsPath(), Err:e }
+     	return nil, &fs.PathError{ Op: "Readdirnames", Path:theAbsPath, Err:e }
 	}
      for _, E := range entries {
      	    // NOTE this could probably be a relative path;
 	    // it might or might not add value.
 	    // If error, is in embedded struct Errer.
-     	    pFSI = NewFSObject(FP.Join(theAbsPath(), E))
+     	    pFSI = NewFSObject(FP.Join(theAbsPath, E))
 	    FSIs = append (FSIs, *pFSI)
      }
      return FSIs, nil

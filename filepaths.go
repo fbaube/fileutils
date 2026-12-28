@@ -4,35 +4,6 @@ import(
 	"fmt"
 )
 
-/*
-Currently:
-33://  - func ValidPath(name string) bool
-161:func (p *Filepaths) OrigPath() string {
-207:func NewFilepaths(anFP string) *Filepaths {
-311:func (p *Filepaths) CreatPath() string {
-315:func (p *Filepaths) TrimPathSepSuffixes() {
-327:func trimPathSepSuffix(s string) string {
-333:func (p *Filepaths) EnsurePathSepSuffixes() {
-345:func ensurePathSepSuffix(s string) string {
-
-Fields should be: 
-AbsFP
-RelFP
-RelTo
-CreFP
-CreRelTo
-
-Methods should include:
-func (p *FSONork)   IsaRoot() bool { return p.Nork.links.Parent() == nil }
-func (p *FSONork) IsDirlike() bool { return p.FSO.IsDirlike() }
-func (p *FSONork) AbsFP() string { return p.FSO.FPs.AbsFP }
-func (p *FSONork) RelFP() string { return p.FSO.FPs.RelFP }
-func (p *Nork) AbsPath() string { return p.AbsPath() }
-func (p *Nork) SetAbsPath(s string) { p.SetAbsPath(s) }
-func (p *Nork) RelPath() string { return p.RelPath() }
-func (p *Nork) SetRelPath(s string) { p.SetRelPath(s) }
-*/
-
 // Path validity and path locality are very closely related.
 
 // Notes about ValidPath, from https://pkg.go.dev/io/fs#ValidPath:
@@ -84,25 +55,9 @@ func (p *Nork) SetRelPath(s string) { p.SetRelPath(s) }
 //  - os.Root ensures that symbolic links pointing outside the root
 //    directory cannot be followed, providing additional security.
 
-
 func (p *Filepaths) String() string {
     var src = "rel"
 	if p.creIsAbs { src = "abs" }
 	return fmt.Sprintf("FPs(C:%s:R:%s:A:%s", src, p.RelFP, p.AbsFP)
 }
-
-/*
-now crePath & creRelTo
-
-func (p *Filepaths) OrigPath() string {
-      if p.GotAbs { return p.AbsFP }
-      return p.RelFP
-      }
-
-// CreatPath is the path (whether abs or rel) used to 
-// create it. It is "" if the item wasn't/isn't on disk.
-func (p *Filepaths) CreatPath() string {
-        return p.creatPath
-}
-*/
 

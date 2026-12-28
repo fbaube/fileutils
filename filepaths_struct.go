@@ -53,6 +53,22 @@ import(
 // . 
 type Filepaths struct {
 
+     // ======================================
+     //  KEY PATHS, which must be exported so 
+     //  that they can be addressed in DB ops
+     // ======================================
+
+     // AbsFP is the authoritative field when processing individual files. 
+     AbsFP string
+     // RelFP is tipicly the path given on the command line - or else 
+     // assumed (i.e. CWD). It is particularly useful for resolving
+     // relative paths in batches of content items. The value might be
+     // valid only for the current CLI invocation or user session, but 
+     // is persistaed to preserve relationships among files in import batches. 
+     RelFP string
+     // RelTo is the dir to which RelFP is relative.
+     RelTo string
+
      // =====================
      //  SNAPSHOT of ARGS at 
      //    STRUCT CREATION 
@@ -69,21 +85,6 @@ type Filepaths struct {
      // creRelTo is the dir to which creFP is relative (if it is relative),
      // and will tipicly record the CWD at instantiation. 
      creRelTo string
-
-     // ===========
-     //  KEY PATHS
-     // ===========
-
-     // absFP is the authoritative field when processing individual files. 
-     absFP string
-     // relFP is tipicly the path given on the command line - or else 
-     // assumed (i.e. CWD). It is particularly useful for resolving
-     // relative paths in batches of content items. The value might be
-     // valid only for the current CLI invocation or user session, but 
-     // is persistaed to preserve relationships among files in import batches. 
-     relFP string
-     // NEW! RelTo is the dir to which RelFP is relative.
-     relTo string
 
      // =================
      //  SUPPORTING DATA

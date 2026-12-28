@@ -194,7 +194,7 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
     // If it's a symlink, (for now) issue a big note.
     if pFSO.fsoType == FSO_type_SYML {
     // func (r *Root) os.Readlink(name string) (string, error)
-       slS, slE := os.Readlink(pFSO.fps.AbsFP())
+       slS, slE := os.Readlink(pFSO.fps.AbsFP)
        fmt.Fprintf(os.Stderr, "SYMLINK: src|%s| tgt|%s| err|%s| \n",
         pFSO.fps.AbsFP, slS, slE)
     }
@@ -205,7 +205,7 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
 	       // Non-fatal error
 	       // FIXME: This might be difficult to debug 
 	       pe := &fs.PathError{ Op:"fs.fileinfo.sys", 
-	       	      Path:pFSO.fps.AbsFP(), Err:errors.New(
+	       	      Path:pFSO.fps.AbsFP, Err:errors.New(
 		     "cannot convert Stat.Sys() to syscall.Stat_t " +
 		     "(should NOT be fatal!)") }
 		pFSO.SetError(pe)

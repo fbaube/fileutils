@@ -5,11 +5,11 @@ import(
 )
 
 func (p *Filepaths) TrimPathSepSuffixes() {
-     if p.absFP != "" && p.absFP != "/" && p.absFP != PathSep {
-     	p.absFP = trimPathSepSuffix(p.absFP)
+     if p.AbsFP != "" && p.AbsFP != "/" && p.AbsFP != PathSep {
+     	p.AbsFP = trimPathSepSuffix(p.AbsFP)
 	}
-     if p.relFP != "" && p.relFP != "/" && p.relFP != PathSep {
-     	p.relFP = trimPathSepSuffix(p.relFP)
+     if p.RelFP != "" && p.RelFP != "/" && p.RelFP != PathSep {
+     	p.RelFP = trimPathSepSuffix(p.RelFP)
 	}
      if p.dispRelToHome != "" && p.dispRelToHome != "/" && p.dispRelToHome != PathSep {
      	p.dispRelToHome = trimPathSepSuffix(p.dispRelToHome)
@@ -23,11 +23,11 @@ func trimPathSepSuffix(s string) string {
 }
 
 func (p *Filepaths) EnsurePathSepSuffixes() {
-     if p.absFP != "" && p.absFP != "/" && p.absFP != PathSep {
-     	p.absFP = ensurePathSepSuffix(p.absFP)
+     if p.AbsFP != "" && p.AbsFP != "/" && p.AbsFP != PathSep {
+     	p.AbsFP = ensurePathSepSuffix(p.AbsFP)
 	}
-     if p.relFP != "" && p.relFP != "/" && p.relFP != PathSep {
-     	p.relFP = ensurePathSepSuffix(p.relFP)
+     if p.RelFP != "" && p.RelFP != "/" && p.RelFP != PathSep {
+     	p.RelFP = ensurePathSepSuffix(p.RelFP)
 	}
      if p.dispRelToHome != "" && p.dispRelToHome != "/" && p.dispRelToHome != PathSep {
      	p.dispRelToHome = ensurePathSepSuffix(p.dispRelToHome)

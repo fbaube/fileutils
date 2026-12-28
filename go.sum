@@ -4,6 +4,8 @@ github.com/fbaube/contentanalysis v0.0.0-20260526142648-abe4bb358695 h1:2u5KZICG
 github.com/fbaube/contentanalysis v0.0.0-20260526142648-abe4bb358695/go.mod h1:wlxuJPkQ1Ebk0fkCl0k9R8K2PhVV6CeRClV9qoNHBBA=
 github.com/fbaube/ctoken v0.0.0-20251106121702-333021124221 h1:7c4QGJmjCuUSaLUjlLPq15TRxz16832sH9+Mjxcs9lE=
 github.com/fbaube/ctoken v0.0.0-20251106121702-333021124221/go.mod h1:xoci0RjipFQZ+DSVQwyaDlXDNmzrbCPJaePltp2JP7g=
+github.com/fbaube/ctoken v0.0.0-20261228154147-9153ef8e4a11 h1:KEIjOC2punmRMVIS0+1N40pDnW7Zane4i+NOjkBdNDQ=
+github.com/fbaube/ctoken v0.0.0-20261228154147-9153ef8e4a11/go.mod h1:NxcMprXpBR5zr4O6pDkGl86P4Z289lFkg23aZzv0sKI=
 github.com/fbaube/dsmnd v0.0.0-20261127170939-5dd10c8295e9 h1:QKOyBqcgLnvMq0O6MHAvxS/B1u3WQ+97GDuh38oY0uU=
 github.com/fbaube/dsmnd v0.0.0-20261127170939-5dd10c8295e9/go.mod h1:bumODHnZVXkAqv1jfnzYY84yDR5OAJmwtWNQKYZ6efI=
 github.com/fbaube/gtoken v0.0.0-20250202180149-400361451572 h1:FDXLbFFjf1RBxIEfC32c0NFuikEbSxxAnqp5HgzTxB0=
