@@ -145,12 +145,10 @@ type FSObject struct { // this has (Typed) Raw
 	Errer
 }
 
-func (p *FSObject) AbsFP() string {
-      return p.fps.AbsFP()
-      }
-func (p *FSObject) RelFP() string {
-      return p.fps.RelFP()
-      }
+func (p *FSObject) AbsFP() string { return p.fps.AbsFP() }
+func (p *FSObject) RelFP() string { return p.fps.RelFP() }
+func (p *FSObject) CreFP() string { return p.fps.CreFP() }
+// func (p *FSObject) TypedRaw() string { return p.TypedRaw() }
 
 // Contents returns a file's contents. It first 
 // lazy-loads the file into field [TypedRaw] IFF
