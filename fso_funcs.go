@@ -87,15 +87,15 @@ func (p *FSObject) ResolveSymlinks() *FSObject {
 	for p.IsSymlink() {
 		// func os.Readlink(pathname string) (string, error)
 		// func FP.EvalSymlinks(path string) (string, error)
-		newPath, e = FP.EvalSymlinks(p.fps.AbsFP)
+		newPath, e = FP.EvalSymlinks(p.Filepaths.AbsFP)
 		if e != nil {
-			L.L.Error("fu.RslvSymLx <%s>: %s", p.fps.AbsFP, e.Error())
-			// p.SetError(fmt.Errorf("fu.RslvSymLx <%s>: %w", p.fps.AbsFP, e))
+			L.L.Error("fu.RslvSymLx <%s>: %s", p.Filepaths.AbsFP, e.Error())
+			// p.SetError(fmt.Errorf("fu.RslvSymLx <%s>: %w", p.Filepaths.AbsFP, e))
 			return nil
 		}
-		println("--> Symlink from:", p.fps.AbsFP)
+		println("--> Symlink from:", p.Filepaths.AbsFP)
 		println("     resolved to:", newPath)
-		p.fps.AbsFP = newPath
+		p.Filepaths.AbsFP = newPath
 		p = NewFSObject(newPath) 
 		if p.HasError() {
 			panic(p.GetError())

@@ -41,7 +41,7 @@ func (p *FSObject) ListingString() string {
 
 // Echo implements [Stringser].
 func (p *FSObject) Echo() string {
-	return p.fps.AbsFP
+	return p.Filepaths.AbsFP
 }
 
 // Infos implements [Stringser].
@@ -57,7 +57,7 @@ func (p *FSObject) Infos() string {
 	} else {
 		s = "FSObject:?uninitialized "
 	}
-	s += p.fps.dispRelToHome
+	s += p.Filepaths.dispRelToHome
 //  s += " " + TL.StringOfUUID(&p.UUID)    
 	return s
 }

@@ -144,7 +144,7 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
       if pFPs.HasError() {
          pPE.Err = errors.New("bad path")
          pFSO.SetError(pPE)
-         pFSO.fps = *pFPs 
+         pFSO.Filepaths = *pFPs 
          return pFSO 
          }
          
@@ -162,13 +162,13 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
 	if e != nil {
          pPE.Err = e 
          pFSO.SetError(pPE)
-         pFSO.fps = *pFPs 
+         pFSO.Filepaths = *pFPs 
          return pFSO 
 	     }
 	if pFPs.HasError() {
          pPE.Err = pFPs.GetError()
          pFSO.SetError(pPE)
-         pFSO.fps = *pFPs 
+         pFSO.Filepaths = *pFPs 
          return pFSO 
 	     }
 
@@ -177,7 +177,7 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
     //  onward we can return a valid FSObject rather than var 
     //  Empty. This is also where we can assign a UUID.
     // =======================================================
-	pFSO.fps = *pFPs
+	pFSO.Filepaths = *pFPs
 	pFSO.finfo = pFI
     // Do not set the TableName tho 
     pFSO.u = uuid.NewV7()
@@ -188,15 +188,15 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
 	// (Now we can) Check for a directory, and if
 	// it is, add the trailing slashes back in.
 	if pFI.IsDir() {
-	   pFSO.fps.EnsurePathSepSuffixes()
+	   pFSO.Filepaths.EnsurePathSepSuffixes()
 	   }
     // ----------------------------------------------
     // If it's a symlink, (for now) issue a big note.
     if pFSO.fsoType == FSO_type_SYML {
     // func (r *Root) os.Readlink(name string) (string, error)
-       slS, slE := os.Readlink(pFSO.fps.AbsFP)
+       slS, slE := os.Readlink(pFSO.Filepaths.AbsFP)
        fmt.Fprintf(os.Stderr, "SYMLINK: src|%s| tgt|%s| err|%s| \n",
-        pFSO.fps.AbsFP, slS, slE)
+        pFSO.Filepaths.AbsFP, slS, slE)
     }
     // -----------------------------------------------
 	// Now we try to fetch the fields that might be OS-dependent
@@ -205,7 +205,7 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
 	       // Non-fatal error
 	       // FIXME: This might be difficult to debug 
 	       pe := &fs.PathError{ Op:"fs.fileinfo.sys", 
-	       	      Path:pFSO.fps.AbsFP, Err:errors.New(
+	       	      Path:pFSO.Filepaths.AbsFP, Err:errors.New(
 		     "cannot convert Stat.Sys() to syscall.Stat_t " +
 		     "(should NOT be fatal!)") }
 		pFSO.SetError(pe)

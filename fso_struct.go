@@ -135,7 +135,9 @@ type FSObject struct { // this has (Typed) Raw
 	// 
 	// Note that an [fs.FileInfo] does not preserve or provide path 
 	// info, which is part of the motivstion for this too-large struct. 
-	fps Filepaths
+//  fps Filepaths
+    // 2026.12 Export for DB ops 
+	Filepaths
 
 	// Perms is UNIX-style "rwx" user/group/world
 	perms string	
@@ -145,10 +147,10 @@ type FSObject struct { // this has (Typed) Raw
 	Errer
 }
 
-func (p *FSObject) AbsFP() string { return p.fps.AbsFP }
-func (p *FSObject) RelFP() string { return p.fps.RelFP }
+func (p *FSObject) AbsFP() string { return p.Filepaths.AbsFP }
+func (p *FSObject) RelFP() string { return p.Filepaths.RelFP }
 func (p *FSObject) TypedRaw() *CT.TypedRaw { return p.typedRaw }
-func (p *FSObject) CreFP() string { return p.fps.CreFP() }
+func (p *FSObject) CreFP() string { return p.Filepaths.CreFP() }
 
 // Contents returns a file's contents. It first 
 // lazy-loads the file into field [TypedRaw] IFF
@@ -183,7 +185,7 @@ func (p *FSObject) Contents() (string, error) {
 	}
   	var e error
 	var hasChanged bool 
-	var shortFP = p.fps.dispRelToHome
+	var shortFP = p.Filepaths.dispRelToHome
     
 	// If the object hasn't changed and we
 	// already have the contents, return now
@@ -215,7 +217,7 @@ func (p *FSObject) Contents() (string, error) {
 	// Open it, just to check (and then immediately close it)
 	var pF *os.File
 	// NOTE FIXME This might fail in a RootFS
-	pF, e = os.Open(p.fps.AbsFP)
+	pF, e = os.Open(p.Filepaths.AbsFP)
 	defer pF.Close()
 	if e != nil {
 		// We could check for file non-existence here.
