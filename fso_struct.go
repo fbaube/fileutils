@@ -145,11 +145,9 @@ type FSObject struct { // this has (Typed) Raw
 	Errer
 }
 
-/*
-func (p *FSObject) AbsFP() string { return p.fps.AbsFP() }
-func (p *FSObject) RelFP() string { return p.fps.RelFP() }
+func (p *FSObject) AbsFP() string { return p.fps.AbsFP }
+func (p *FSObject) RelFP() string { return p.fps.RelFP }
 func (p *FSObject) TypedRaw() *CT.TypedRaw { return p.typedRaw }
-*/
 func (p *FSObject) CreFP() string { return p.fps.CreFP() }
 
 // Contents returns a file's contents. It first 
