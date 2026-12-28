@@ -10,7 +10,6 @@ package fileutils
 
 import (
 	"time"
-	"os"
 	"io/fs"
 	FP "path/filepath"
 	L "github.com/fbaube/mlog"

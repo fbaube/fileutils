@@ -1,8 +1,6 @@
 package fileutils
 
 import(
-	S "strings"
-	FP "path/filepath"
 )
 
 // All "cre*" fields are R/O after creation

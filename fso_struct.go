@@ -7,7 +7,6 @@ import (
 	"os"
 	"io/fs"
     "uuid"
-	"crypto/md5"
 	CT "github.com/fbaube/ctoken"
 	SU "github.com/fbaube/stringutils"
 	L "github.com/fbaube/mlog"
@@ -180,22 +179,7 @@ func (p *FSObject) Contents() (string, error) {
   	var e error
 	var hasChanged bool 
 	var shortFP = p.fps.dispRelToHome
-
-	// Get a fresh FileInfo
-	newFI, e := os.Lstat(p.fps.AbsFP())
-	if e != nil {
-	   return "", fmt.Errorf("fso.contents(%s): %w", p.fps.AbsFP, e)
-	}
-/*
-	// The content has previously been fetched
-	// but the object has changed somehow ? 
-	if p.fps.ContentInMemoryIsDirty ||
-	  (p.FileInfo.ModTime() != newFI.ModTime() &&
-	  !p.FileInfo.ModTime().IsZero()) {
-	   p.FileInfo = newFI
-	   hasChanged = true	   
-	}
-*/
+    
 	// If the object hasn't changed and we
 	// already have the contents, return now
 	if p.typedRaw != nil && !hasChanged {
@@ -258,10 +242,9 @@ func (p *FSObject) Contents() (string, error) {
 	}
 	// println("LoadContents: Allocating!")
 	p.typedRaw = new(CT.TypedRaw)
-	p.Raw = CT.Raw(string(bb))
+	p.typedRaw.Raw = CT.Raw(string(bb))
 	// Take the hash and set the field.
-	// p.Hash = *new([16]byte)
-        p.Hash = md5.Sum(bb)
+    // p.Hash = md5.Sum(bb)
 
 	// TODO: Try to set CT.RawMT?
 	

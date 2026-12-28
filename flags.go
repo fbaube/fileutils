@@ -3,14 +3,8 @@ package fileutils
 import (
 	"fmt"
 	"errors"
-	"io"
 	"os"
 	"io/fs"
-    "uuid"
-	"crypto/md5"
-	CT "github.com/fbaube/ctoken"
-	SU "github.com/fbaube/stringutils"
-	L "github.com/fbaube/mlog"
 )
 
 // Flags collects filesystem flags that can be deduced from 

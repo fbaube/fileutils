@@ -33,7 +33,7 @@ func ReadDirAsMap(inpath string) (map[string]*FSObject, error) {
 	// fmt.Printf("Appending: %d \n", ii)
 	p = new(FSObject)
 	*p = fsi
-     	theMap[fsi.Name()] = p
+     	theMap[fsi.finfo.Name()] = p
 	}
      return theMap, nil
 }
@@ -53,20 +53,20 @@ func ReadDir(inpath string) ([]FSObject, error) {
      // Ordinarily ´func newFilepaths` should be called with
      // a relative filepath when possible, but here in this
      // use case it doesn't really bring any extra benefit. 
-     FPs = NewFilepaths(inpath)
+     FPs = NewFilepathsFromAbs(inpath)
      if FPs.HasError() {
      	return nil, &fs.PathError{
 	       Op:"newFPs", Path:inpath, Err:FPs.GetError() }
 	}
      var theAbsPath = FPs.AbsFP
      var sAbsRel = "Rel" 
-     if FPs.GotAbs { sAbsRel = "Abs" } 
+     if FPs.creIsAbs { sAbsRel = "Abs" } 
      fmt.Printf("Readdir: %s: %sPath Local:%t \n",
      		inpath, sAbsRel, FPs.IsLocal)
      var theDir *os.File
-     theDir, e = os.Open(theAbsPath)
+     theDir, e = os.Open(theAbsPath())
      if e != nil {
-     	  return nil, &fs.PathError{ Op:"Open", Path:theAbsPath, Err:e }
+     	  return nil, &fs.PathError{ Op:"Open", Path:theAbsPath(), Err:e }
 	  }
      // [fs.FileInfo] and [fs.DirEntry] are useless as arguments 
      // to [NewFSObject], because they do not have path information.
@@ -86,13 +86,13 @@ func ReadDir(inpath string) ([]FSObject, error) {
      var pFSI  *FSObject
      entries, e = theDir.Readdirnames(-1)
      if e != nil {
-     	return nil, &fs.PathError{ Op: "Readdirnames", Path:theAbsPath, Err:e }
+     	return nil, &fs.PathError{ Op: "Readdirnames", Path:theAbsPath(), Err:e }
 	}
      for _, E := range entries {
      	    // NOTE this could probably be a relative path;
 	    // it might or might not add value.
 	    // If error, is in embedded struct Errer.
-     	    pFSI = NewFSObject(FP.Join(theAbsPath, E), nil)
+     	    pFSI = NewFSObject(FP.Join(theAbsPath(), E))
 	    FSIs = append (FSIs, *pFSI)
      }
      return FSIs, nil

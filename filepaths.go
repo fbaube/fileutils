@@ -2,12 +2,6 @@ package fileutils
 
 import(
 	"fmt"
-	"os"
-	"io/fs"
-	"errors"
-	S "strings"
-	FP "path/filepath"
-	SU "github.com/fbaube/stringutils"
 )
 
 /*
