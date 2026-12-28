@@ -145,6 +145,10 @@ type FSObject struct { // this has (Typed) Raw
 	Errer
 }
 
+func (p *FSObject) AbsFP() string {
+      return p.fps.AbsFP()
+      }
+
 // Contents returns a file's contents. It first 
 // lazy-loads the file into field [TypedRaw] IFF
 //  - it IS a file, and 
