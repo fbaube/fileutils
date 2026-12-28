@@ -116,7 +116,7 @@ type FSObject struct { // this has (Typed) Raw
 	// the FileInfo. Therefore:
     //  - it is a ptr, to allow for lazy loading
     //  - it is a candidate to be removed
-	typedRaw *CT.TypedRaw
+	*CT.TypedRaw
     // FileInfo implements interfaces [os.FileInfo] and [fs.DirEntry].
 	// It should probably be an unexported, lower case "fi", because
 	// its integrity is relied on heavily. We use it as a struct and 
@@ -149,8 +149,8 @@ type FSObject struct { // this has (Typed) Raw
 
 func (p *FSObject) AbsFP() string { return p.Filepaths.AbsFP }
 func (p *FSObject) RelFP() string { return p.Filepaths.RelFP }
-func (p *FSObject) TypedRaw() *CT.TypedRaw { return p.typedRaw }
 func (p *FSObject) CreFP() string { return p.Filepaths.CreFP() }
+// func (p *FSObject) TypedRaw() *CT.TypedRaw { return p.TypedRaw }
 
 // Contents returns a file's contents. It first 
 // lazy-loads the file into field [TypedRaw] IFF
@@ -189,22 +189,22 @@ func (p *FSObject) Contents() (string, error) {
     
 	// If the object hasn't changed and we
 	// already have the contents, return now
-	if p.typedRaw != nil && !hasChanged {
-		return p.typedRaw.S(), nil
+	if p.TypedRaw != nil && !hasChanged {
+		return p.TypedRaw.S(), nil
 	}
 	// Allocate this now to prevent NPEs
-	p.typedRaw = new(CT.TypedRaw)
+	p.TypedRaw = new(CT.TypedRaw)
 	
 	if p.finfo.Size() == 0 {
 	   // No-op
 	   // This might be repetitive
-	   p.typedRaw.Raw_type = SU.Raw_type_NIL
+	   p.TypedRaw.Raw_type = SU.Raw_type_NIL
 	   return "", nil
 	} else if // Suspiciously tiny ?
 	        p.finfo.Size() < MIN_FILE_SIZE { 
 		L.L.Warning("fso.contents: tiny "+
 			"file [%d]: %s", p.finfo.Size(), shortFP)
-		p.typedRaw.Raw_type = SU.Raw_type_NIL
+		p.TypedRaw.Raw_type = SU.Raw_type_NIL
 	}
 	// println("LoadContents: chkpt 2")
 	// If it's too big, BARF!
@@ -248,13 +248,13 @@ func (p *FSObject) Contents() (string, error) {
 		panic("==> empty file?!: " + shortFP)
 	}
 	// println("LoadContents: Allocating!")
-	p.typedRaw = new(CT.TypedRaw)
-	p.typedRaw.Raw = CT.Raw(string(bb))
+	p.TypedRaw = new(CT.TypedRaw)
+	p.TypedRaw.Raw = CT.Raw(string(bb))
 	// Take the hash and set the field.
     // p.Hash = md5.Sum(bb)
 
 	// TODO: Try to set CT.RawMT?
 	
-	return p.typedRaw.S(), nil
+	return p.TypedRaw.S(), nil
 }
 

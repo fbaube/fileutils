@@ -30,7 +30,7 @@ func (pPI *FSObject) NewLinesFile() (*LinesFile, error) {
 	pLF := new(LinesFile)
 	pLF.Lines = make([]*FileLine, 0)
 	var scnr bufio.Scanner
-	scnr = *bufio.NewScanner(S.NewReader(pPI.typedRaw.S())) 
+	scnr = *bufio.NewScanner(S.NewReader(pPI.TypedRaw.S())) 
 	// Not actually needed since it’s a default split function.
 	scnr.Split(bufio.ScanLines)
 	var token string
