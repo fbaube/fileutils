@@ -8,6 +8,7 @@ import (
 	"errors"
 	"syscall"
     FP "path/filepath"
+    SU "github.com/fbaube/stringutils"
 )
 
 // NewFSObject takes an absolute filepath; if the
@@ -156,9 +157,9 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
      pFI, flags, e := PathInfo(analyzee) 
      // FIRST check for error and existence
      fmt.Fprintf(os.Stderr,
-        "anlz<%s> Exist?<%t> err<%s> Abs?<%t> Local?<%t> Valid?<%t> \n",
-         analyzee, flags.isExist, pFPs.Error(), pFPs.creIsAbs,
-         pFPs.isLocal, pFPs.isValid)
+        "fsonew: FP<%s> Abs?<%s> Exist?<%s> err<%s> Local?<%s> Valid?<%s> \n",
+         analyzee, SU.Yn(pFPs.creIsAbs), SU.Yn(flags.isExist), 
+         pFPs.Error(), SU.Yn(pFPs.isLocal), SU.Yn(pFPs.isValid))
 	if e != nil {
          pPE.Err = e 
          pFSO.SetError(pPE)
