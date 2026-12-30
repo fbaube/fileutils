@@ -157,8 +157,8 @@ func newFSObject(absFP, relFP, relTo string, pR *os.Root) *FSObject {
      pFI, flags, e := PathInfo(analyzee) 
      // FIRST check for error and existence
      fmt.Fprintf(os.Stderr,
-        "fsonew: FP<%s> Abs?<%s> Exist?<%s> err<%s> Local?<%s> Valid?<%s> \n",
-         analyzee, SU.Yn(pFPs.creIsAbs), SU.Yn(flags.isExist), 
+        "fsonew: FP<%s> Rel?<%s> Exist?<%s> err<%s> Local?<%s> Valid?<%s> \n",
+         analyzee, SU.Yn(!pFPs.creIsAbs), SU.Yn(flags.isExist), 
          pFPs.Error(), SU.Yn(pFPs.isLocal), SU.Yn(pFPs.isValid))
 	if e != nil {
          pPE.Err = e 
